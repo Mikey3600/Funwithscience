@@ -5675,67 +5675,209 @@
     "category": "Aircraft Design & Historical/Reference Vehicles",
     "type": "history",
     "svg": "svg/famous-vehicles-and-history/space-shuttle-orbiter-cutaway.svg",
-    "description": "This schematic highlights the space shuttle orbiter cutaway with simplified, engineering-oriented proportions and flow paths. The animation separates the major elements, traces the operating path, and labels the components an aerospace student should identify first. It is intentionally diagrammatic so the functional relationships remain clear on small screens.",
+    "description": "Top-down and partial cutaway vector schematic of the NASA Space Shuttle Orbiter with callouts pinned to real exterior and internal locations.",
     "labels": [
       {
         "id": 1,
-        "text": "1 Forward structure \u2014 payload/crew or guidance volume",
+        "text": "1 Forward RCS thruster module \u2014 Clustered reaction-control jets in the nose cap for on-orbit attitude translation/control.",
         "targetPartId": "callout-target-1"
       },
       {
         "id": 2,
-        "text": "2 Propellant tankage \u2014 bulkheads set stage proportions",
+        "text": "2 Crew cabin / flight deck \u2014 Pressurized forward fuselage volume containing flight deck, mid-deck, and airlock access on operational orbiters.",
         "targetPartId": "callout-target-2"
       },
       {
         "id": 3,
-        "text": "3 Interstage \u2014 transfers axial/compressive launch loads",
+        "text": "3 Payload bay doors \u2014 Long central fuselage bay between forward cabin and aft fuselage; doors carry radiator panels internally.",
         "targetPartId": "callout-target-3"
       },
       {
         "id": 4,
-        "text": "4 Engine bay \u2014 clustered thrust structure and plumbing",
+        "text": "4 Double-delta wing planform \u2014 Low-aspect-ratio double-delta wing sized for hypersonic reentry crossrange and unpowered landing.",
         "targetPartId": "callout-target-4"
       },
       {
         "id": 5,
-        "text": "5 Separation system \u2014 frangible/pneumatic pushers define staging event",
+        "text": "5 Elevons \u2014 Trailing-edge surfaces on both wings combining pitch and roll control during atmospheric flight.",
         "targetPartId": "callout-target-5"
       },
       {
         "id": 6,
-        "text": "6 Avionics ring \u2014 inertial sensors and flight computers",
+        "text": "6 Vertical stabilizer / split rudder-speed brake \u2014 Single aft fin with split rudder panels that open as a speed brake on approach and landing.",
         "targetPartId": "callout-target-6"
       },
       {
         "id": 7,
-        "text": "7 Thermal/aero surfaces \u2014 insulation, fins, or TPS as applicable",
+        "text": "7 OMS pods \u2014 Aft left/right pods housing Orbital Maneuvering System engines and aft RCS thrusters.",
         "targetPartId": "callout-target-7"
       },
       {
         "id": 8,
-        "text": "8 Dimension line \u2014 annotated real length or diameter",
+        "text": "8 Three RS-25 main engines \u2014 Triangular cluster of Space Shuttle Main Engines mounted on the aft thrust structure.",
         "targetPartId": "callout-target-8"
+      },
+      {
+        "id": 9,
+        "text": "9 Body flap \u2014 Aft lower thermal-control surface shielding the engines and trimming pitch during reentry.",
+        "targetPartId": "callout-target-9"
+      },
+      {
+        "id": 10,
+        "text": "10 Thermal Protection System tiles/RCC \u2014 Silica tile and reinforced carbon-carbon surfaces concentrated on nose, wing leading edges, and windward belly.",
+        "targetPartId": "callout-target-10"
       }
     ],
-    "referenceVehicle": "Space Shuttle Orbiter OV-103 Discovery",
-    "engineeringNote": "Modeled on Space Shuttle Orbiter OV-103 Discovery, this upgraded reference emphasizes the physical order of components, flow direction, and scale-driving numbers instead of placeholder shapes. The callouts identify eight real engineering features and include representative values suitable for preliminary analysis; the SVG remains diagrammatic but uses textbook-style leaders, datum lines, and internal flow paths.",
+    "referenceVehicle": "NASA Space Shuttle Orbiter (OV-102 through OV-105 configuration family)",
+    "engineeringNote": "Uses a top-down orbiter planform scaled to the real 37.24 m length and 23.79 m wingspan. Callout pins are stored as component coordinates and originate on actual vehicle features rather than generic diagram artifacts.",
     "specs": [
       {
-        "label": "Orbiter length",
+        "label": "Length",
         "value": "37.24 m"
       },
       {
+        "label": "Wingspan",
+        "value": "23.79 m"
+      },
+      {
         "label": "Main engines",
-        "value": "3 \u00d7 RS-25"
+        "value": "3 RS-25 SSMEs"
       },
       {
-        "label": "Callouts",
-        "value": "8 numbered technical labels"
+        "label": "Verified callouts",
+        "value": "10 pinned components"
+      }
+    ],
+    "components": [
+      {
+        "id": "nose-rCS",
+        "label": "Forward RCS thruster module",
+        "pin": [
+          38,
+          69
+        ],
+        "callout": [
+          8,
+          18
+        ],
+        "description": "Clustered reaction-control jets in the nose cap for on-orbit attitude translation/control."
       },
       {
-        "label": "Runtime data",
-        "value": "Embedded static JSON/JS; no external API calls"
+        "id": "crew-cabin",
+        "label": "Crew cabin / flight deck",
+        "pin": [
+          58,
+          58
+        ],
+        "callout": [
+          8,
+          34
+        ],
+        "description": "Pressurized forward fuselage volume containing flight deck, mid-deck, and airlock access on operational orbiters."
+      },
+      {
+        "id": "payload-bay",
+        "label": "Payload bay doors",
+        "pin": [
+          99,
+          57
+        ],
+        "callout": [
+          8,
+          50
+        ],
+        "description": "Long central fuselage bay between forward cabin and aft fuselage; doors carry radiator panels internally."
+      },
+      {
+        "id": "delta-wing",
+        "label": "Double-delta wing planform",
+        "pin": [
+          134,
+          32
+        ],
+        "callout": [
+          8,
+          66
+        ],
+        "description": "Low-aspect-ratio double-delta wing sized for hypersonic reentry crossrange and unpowered landing."
+      },
+      {
+        "id": "elevons",
+        "label": "Elevons",
+        "pin": [
+          137,
+          116
+        ],
+        "callout": [
+          212,
+          22
+        ],
+        "description": "Trailing-edge surfaces on both wings combining pitch and roll control during atmospheric flight."
+      },
+      {
+        "id": "vertical-tail",
+        "label": "Vertical stabilizer / split rudder-speed brake",
+        "pin": [
+          154,
+          63
+        ],
+        "callout": [
+          212,
+          38
+        ],
+        "description": "Single aft fin with split rudder panels that open as a speed brake on approach and landing."
+      },
+      {
+        "id": "oms-pod",
+        "label": "OMS pods",
+        "pin": [
+          177,
+          57
+        ],
+        "callout": [
+          212,
+          54
+        ],
+        "description": "Aft left/right pods housing Orbital Maneuvering System engines and aft RCS thrusters."
+      },
+      {
+        "id": "ssme",
+        "label": "Three RS-25 main engines",
+        "pin": [
+          191,
+          70
+        ],
+        "callout": [
+          212,
+          70
+        ],
+        "description": "Triangular cluster of Space Shuttle Main Engines mounted on the aft thrust structure."
+      },
+      {
+        "id": "body-flap",
+        "label": "Body flap",
+        "pin": [
+          174,
+          79
+        ],
+        "callout": [
+          212,
+          86
+        ],
+        "description": "Aft lower thermal-control surface shielding the engines and trimming pitch during reentry."
+      },
+      {
+        "id": "thermal-protection",
+        "label": "Thermal Protection System tiles/RCC",
+        "pin": [
+          48,
+          83
+        ],
+        "callout": [
+          212,
+          102
+        ],
+        "description": "Silica tile and reinforced carbon-carbon surfaces concentrated on nose, wing leading edges, and windward belly."
       }
     ]
   },
