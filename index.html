@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Make Rocket and Flying Science Easy</title>
+  <meta name="description" content="A static visual reference of 100 animated aerospace engineering diagrams." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="topbar" aria-label="Primary"><span class="mark">MRFSE</span><span>100 animated aerospace diagrams</span></nav>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Visual engineering reference</p>
+        <h1>Make Rocket and Flying Science Easy</h1>
+        <p class="subhead">Thin-line animated diagrams for rockets, jet engines, aircraft, orbits, spacecraft systems, controls, materials, and flight history.</p>
+      </div>
+      <div class="hero-card" data-diagram-id="liquid-rocket-engine-cutaway" aria-label="Featured animated liquid rocket engine diagram"></div>
+    </div>
+  </header>
+  <main>
+    <section class="controls" aria-label="Search and filter diagrams">
+      <label class="search-label">Search diagrams<input id="search" type="search" placeholder="Try turbofan, Hohmann, winglet…" autocomplete="off" /></label>
+      <div id="filters" class="filters" role="list" aria-label="Category filters"></div>
+    </section>
+    <section class="results-head"><h2>Diagram library</h2><p><span id="count">100</span> references, lazy animated as they enter view.</p></section>
+    <section id="grid" class="grid" aria-live="polite"></section>
+  </main>
+  <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title">
+    <button class="close" aria-label="Close detail view">×</button>
+    <div class="detail-layout">
+      <div class="detail-stage" id="detail-svg"></div>
+      <article class="detail-copy">
+        <p id="detail-category" class="tag"></p>
+        <h2 id="detail-title"></h2>
+        <p id="detail-description"></p>
+        <h3>Labeled parts</h3>
+        <ul id="detail-labels"></ul>
+        <div class="scrub"><span></span></div>
+        <button id="replay" class="replay">Replay animation</button>
+      </article>
+    </div>
+  </dialog>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
