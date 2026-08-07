@@ -1,1 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150"><title>Saturn V full cutaway</title><style>.part,.flow,.accent-line,.label-line,.datum{stroke:#2a2a2a;stroke-width:1.15;fill:none;stroke-linecap:round;stroke-linejoin:round}.thin{stroke-width:.75}.flow{stroke:#407c78;stroke-dasharray:4 5}.accent-line{stroke:#a5483f}.fill-light{fill:#efebe4;stroke:#2a2a2a}.label{font:7px Arial;fill:#6d6962}.micro{font:6.5px Arial;fill:#a5483f}.datum{stroke-width:.8}</style><path class="part" d="M96 12 h28 l8 30 v31 l-18 42 h-8 L88 73 V42 Z"/><path class="part thin" d="M96 42 h28 M88 73 h44 M103 12 V4 h14 v8 M99 24 h22 M99 33 h22 M94 53 h34"/><path class="flow" d="M54 16 C77 26 88 39 101 56 M166 16 C143 26 132 39 119 56 M110 73 v55"/><path class="accent-line" d="M103 76 C99 92 91 111 78 136 M117 76 C121 92 129 111 142 136"/><circle id="callout-target-1" class="datum" cx="62" cy="35" r="2.8"/><path class="label-line" d="M62 35 L17 15"/><text x="8" y="18" class="label">1 Forward structure</text><circle id="callout-target-2" class="datum" cx="105" cy="52" r="2.8"/><path class="label-line" d="M105 52 L17 33"/><text x="8" y="36" class="label">2 Propellant tankage</text><circle id="callout-target-3" class="datum" cx="151" cy="62" r="2.8"/><path class="label-line" d="M151 62 L17 51"/><text x="8" y="54" class="label">3 Interstage</text><circle id="callout-target-4" class="datum" cx="128" cy="86" r="2.8"/><path class="label-line" d="M128 86 L17 69"/><text x="8" y="72" class="label">4 Engine bay</text><circle id="callout-target-5" class="datum" cx="84" cy="91" r="2.8"/><path class="label-line" d="M84 91 L137 15"/><text x="128" y="18" class="label">5 Separation system</text><circle id="callout-target-6" class="datum" cx="174" cy="83" r="2.8"/><path class="label-line" d="M174 83 L137 33"/><text x="128" y="36" class="label">6 Avionics ring</text><circle id="callout-target-7" class="datum" cx="110" cy="113" r="2.8"/><path class="label-line" d="M110 113 L137 51"/><text x="128" y="54" class="label">7 Thermal/aero surfaces</text><circle id="callout-target-8" class="datum" cx="42" cy="104" r="2.8"/><path class="label-line" d="M42 104 L137 69"/><text x="128" y="72" class="label">8 Dimension line</text><path class="datum" d="M14 132 H206 M18 128 v8 M202 128 v8"/><text x="52" y="145" class="micro">Height: 110.6 m</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc" preserveAspectRatio="xMidYMid meet">
+  <title id="title">Saturn V First Stage (S-IC) blueprint schematic</title>
+  <desc id="desc">Responsive inline SVG schematic of the Saturn V S-IC first stage with exact callout anchor coordinates for the F-1 engine cluster, LOX tank, RP-1 fuel tank, and interstage adapter.</desc>
+  <style>
+    svg{max-width:100%;height:auto;background:#0d1117}.bg{fill:#0d1117}.grid{stroke:#1f6feb;stroke-width:.5;opacity:.16}.vehicle{fill:rgba(88,166,255,.06);stroke:#58a6ff;stroke-width:2.25;stroke-linejoin:round}.structure,.detail,.tank{fill:none;stroke:#58a6ff;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}.thin{stroke-width:.8;opacity:.7}.datum{stroke:#8b949e;stroke-width:1;stroke-dasharray:5 6}.callout-line{fill:none;stroke:#58a6ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.target{fill:#58a6ff;stroke:#c9d1d9;stroke-width:1}.label{font:700 16px Arial,Helvetica,sans-serif;fill:#f0f6fc;letter-spacing:.03em}.small{font:12px Arial,Helvetica,sans-serif;fill:#c9d1d9}.micro{font:10px Arial,Helvetica,sans-serif;fill:#8b949e}.dim{fill:none;stroke:#8b949e;stroke-width:1;stroke-dasharray:3 5;marker-start:url(#tick);marker-end:url(#tick)}
+  </style>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path class="grid" d="M40 0H0V40"/></pattern>
+    <marker id="tick" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M4 0v8" stroke="#8b949e" stroke-width="1"/></marker>
+  </defs>
+  <rect class="bg" width="800" height="600"/>
+  <rect width="800" height="600" fill="url(#grid)"/>
+  <text class="label" x="400" y="42" text-anchor="middle">SATURN V FIRST STAGE — S-IC</text>
+  <text class="small" x="400" y="62" text-anchor="middle">Scaled body envelope: 33 ft dia. × 138 ft tall; five Rocketdyne F-1 engines</text>
+
+  <!-- S-IC body: 33 ft diameter mapped to 112 px, 138 ft stage height mapped to 420 px -->
+  <g id="s-ic-stage">
+    <path id="outer-skin" class="vehicle" d="M344 112H456L468 132V450L446 506H354L332 450V132Z"/>
+    <path id="interstage-ring" class="structure" d="M338 112H462M338 120H462M344 132H456"/>
+    <path id="lox-tank" class="tank" d="M348 144H452V304H348Z"/>
+    <path class="tank thin" d="M348 166H452M348 198H452M348 230H452M348 262H452M348 294H452"/>
+    <path id="common-bulkhead-zone" class="structure" d="M344 316C374 332 426 332 456 316"/>
+    <path id="rp1-tank" class="tank" d="M348 326H452V442H348Z"/>
+    <path class="tank thin" d="M348 350H452M348 380H452M348 410H452"/>
+    <path id="thrust-structure" class="structure" d="M336 450H464M354 506L382 450M446 506L418 450M400 450V506"/>
+    <path class="detail thin" d="M360 132V450M380 132V450M420 132V450M440 132V450"/>
+  </g>
+
+  <!-- F-1 engine cluster: center engine plus four outboard engines in S-IC quincunx arrangement -->
+  <g id="f1-engine-cluster" class="structure">
+    <path d="M382 460h36l9 28-15 32h-24l-15-32Z"/>
+    <path d="M340 458h32l8 26-14 34h-22l-14-34Z"/>
+    <path d="M428 458h32l10 26-14 34h-22l-14-34Z"/>
+    <path d="M358 494h30l6 20-12 24h-18l-12-24Z"/>
+    <path d="M412 494h30l6 20-12 24h-18l-12-24Z"/>
+    <path class="thin" d="M356 458V438M444 458V438M400 460V436M373 494V470M427 494V470"/>
+  </g>
+
+  <!-- Reference dimension lines, intentionally unlabeled as dimensions only -->
+  <path class="dim" d="M310 112V532"/>
+  <path class="dim" d="M344 555H456"/>
+  <text class="micro" x="292" y="326" text-anchor="middle" transform="rotate(-90 292 326)">138 ft stage height</text>
+  <text class="micro" x="400" y="575" text-anchor="middle">33 ft body diameter</text>
+
+  <!-- Required exact callout anchors and elbow leaders -->
+  <g id="callouts">
+    <circle id="callout-target-1" class="target" cx="400" cy="520" r="4"/><polyline class="callout-line" points="400,520 520,520 520,504 642,504"/><text class="label" x="650" y="500">1 F-1 ENGINE CLUSTER</text><text class="small" x="650" y="518">Five-engine quincunx thrust structure</text>
+    <circle id="callout-target-2" class="target" cx="400" cy="220" r="4"/><polyline class="callout-line" points="400,220 276,220 276,188 158,188"/><text class="label" x="150" y="184" text-anchor="end">2 LOX TANK</text><text class="small" x="150" y="202" text-anchor="end">Upper oxidizer tank section</text>
+    <circle id="callout-target-3" class="target" cx="400" cy="380" r="4"/><polyline class="callout-line" points="400,380 276,380 276,356 158,356"/><text class="label" x="150" y="352" text-anchor="end">3 RP-1 FUEL TANK</text><text class="small" x="150" y="370" text-anchor="end">Lower kerosene tank section</text>
+    <circle id="callout-target-4" class="target" cx="400" cy="120" r="4"/><polyline class="callout-line" points="400,120 520,120 520,112 642,112"/><text class="label" x="650" y="108">4 INTERSTAGE ADAPTER</text><text class="small" x="650" y="126">Top ring to S-II stage interface</text>
+  </g>
+</svg>

@@ -5601,71 +5601,51 @@ window.DIAGRAMS = [
   },
   {
     "id": "saturn-v-full-cutaway",
-    "title": "Saturn V full cutaway",
+    "title": "Saturn V First Stage (S-IC) blueprint schematic",
     "category": "Aircraft Design & Historical/Reference Vehicles",
     "type": "history",
     "svg": "svg/famous-vehicles-and-history/saturn-v-full-cutaway.svg",
-    "description": "This schematic highlights the saturn v full cutaway with simplified, engineering-oriented proportions and flow paths. The animation separates the major elements, traces the operating path, and labels the components an aerospace student should identify first. It is intentionally diagrammatic so the functional relationships remain clear on small screens.",
+    "description": "A clean blueprint-style schematic of the Saturn V S-IC first stage using the requested 800 \u00d7 600 coordinate system, S-IC proportions, five F-1 engine cluster, tank sections, and exact callout anchor coordinates.",
     "labels": [
       {
         "id": 1,
-        "text": "1 Forward structure \u2014 payload/crew or guidance volume",
+        "text": "1 F-1 Engine Cluster \u2014 anchor at bottom nozzle base",
         "targetPartId": "callout-target-1"
       },
       {
         "id": 2,
-        "text": "2 Propellant tankage \u2014 bulkheads set stage proportions",
+        "text": "2 LOX Tank \u2014 upper mid-body oxidizer section",
         "targetPartId": "callout-target-2"
       },
       {
         "id": 3,
-        "text": "3 Interstage \u2014 transfers axial/compressive launch loads",
+        "text": "3 RP-1 Fuel Tank \u2014 lower mid-body kerosene section",
         "targetPartId": "callout-target-3"
       },
       {
         "id": 4,
-        "text": "4 Engine bay \u2014 clustered thrust structure and plumbing",
+        "text": "4 Interstage Adapter \u2014 top ring interface",
         "targetPartId": "callout-target-4"
-      },
-      {
-        "id": 5,
-        "text": "5 Separation system \u2014 frangible/pneumatic pushers define staging event",
-        "targetPartId": "callout-target-5"
-      },
-      {
-        "id": 6,
-        "text": "6 Avionics ring \u2014 inertial sensors and flight computers",
-        "targetPartId": "callout-target-6"
-      },
-      {
-        "id": 7,
-        "text": "7 Thermal/aero surfaces \u2014 insulation, fins, or TPS as applicable",
-        "targetPartId": "callout-target-7"
-      },
-      {
-        "id": 8,
-        "text": "8 Dimension line \u2014 annotated real length or diameter",
-        "targetPartId": "callout-target-8"
       }
     ],
-    "referenceVehicle": "Saturn V SA-506/Apollo 11",
-    "engineeringNote": "Modeled on Saturn V SA-506/Apollo 11, this upgraded reference emphasizes the physical order of components, flow direction, and scale-driving numbers instead of placeholder shapes. The callouts identify eight real engineering features and include representative values suitable for preliminary analysis; the SVG remains diagrammatic but uses textbook-style leaders, datum lines, and internal flow paths.",
+    "referenceVehicle": "Saturn V First Stage (S-IC)",
+    "engineeringNote": "Schematic maps the S-IC 33 ft diameter and 138 ft height into an 800 \u00d7 600 SVG viewBox, with hardcoded callout anchors at (400,520), (400,220), (400,380), and (400,120).",
     "specs": [
       {
-        "label": "Height",
-        "value": "110.6 m"
+        "label": "Stage height",
+        "value": "138 ft"
       },
       {
-        "label": "Liftoff mass",
-        "value": "~2,970 t"
+        "label": "Diameter",
+        "value": "33 ft"
       },
       {
-        "label": "Callouts",
-        "value": "8 numbered technical labels"
+        "label": "Engines",
+        "value": "5 \u00d7 F-1"
       },
       {
-        "label": "Runtime data",
-        "value": "Embedded static JSON/JS; no external API calls"
+        "label": "ViewBox",
+        "value": "0 0 800 600"
       }
     ]
   },
