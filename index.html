@@ -1,51 +1,97 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Make Rocket and Flying Science Easy</title>
-  <meta name="description" content="A static visual reference of 100 animated aerospace engineering diagrams." />
+  <title>AERO-X Prime | Advanced Aeronautics & Spacecraft Engineering Portal</title>
+  <meta name="description" content="A 100% static advanced aeronautics and spacecraft engineering portal with rigorous interactive SVG schematics, anime.js motion, and ABET/AICTE/DGCA-aligned modules." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header class="hero">
-    <nav class="topbar" aria-label="Primary"><span class="mark">MRFSE</span><span>100 animated aerospace diagrams</span></nav>
-    <div class="hero-grid">
-      <div>
-        <p class="eyebrow">Visual engineering reference</p>
-        <h1>Make Rocket and Flying Science Easy</h1>
-        <p class="subhead">A KIIT Aerospace Engineering syllabus companion: thin-line animated diagrams for core coursework in aerodynamics, propulsion, aerostructures, avionics, flight mechanics, materials, and spacecraft systems—still friendly for any space enthusiast.</p>
-      </div>
-      <div class="hero-card" data-diagram-id="liquid-rocket-engine-cutaway" aria-label="Featured animated liquid rocket engine diagram"></div>
-    </div>
-  </header>
-  <main>
-    <section class="controls" aria-label="Search and filter diagrams">
-      <label class="search-label">Search diagrams<input id="search" type="search" placeholder="Try turbofan, Hohmann, winglet…" autocomplete="off" /></label>
-      <div id="filters" class="filters" role="list" aria-label="Category filters"></div>
-    </section>
-    <section class="results-head"><h2>Diagram library</h2><p><span id="count">100</span> references, lazy animated as they enter view.</p></section>
-    <section id="grid" class="grid" aria-live="polite"></section>
-  </main>
-  <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title">
-    <button class="close" aria-label="Close detail view">×</button>
-    <div class="detail-layout">
-      <div class="detail-stage" id="detail-svg"></div>
-      <article class="detail-copy">
-        <p id="detail-category" class="tag"></p>
-        <h2 id="detail-title"></h2>
-        <p id="detail-description"></p>
-        <h3>Labeled parts</h3>
-        <ul id="detail-labels"></ul>
-        <div class="scrub"><span></span></div>
-        <button id="replay" class="replay">Replay animation</button>
-      </article>
-    </div>
-  </dialog>
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="AERO-X module navigation">
+      <a class="brand" href="#top" aria-label="AERO-X Prime home">
+        <span class="brand-mark">AX</span>
+        <span>AERO-X <small>PRIME</small></span>
+      </a>
+      <section class="nav-group">
+        <p class="nav-label">Core Engineering</p>
+        <button class="nav-item active" data-module="propulsion"><span>01</span> Propulsion Systems</button>
+        <button class="nav-item" data-module="aerodynamics"><span>02</span> Aerodynamics</button>
+        <button class="nav-item" data-module="structures"><span>03</span> Aerospace Structures</button>
+      </section>
+      <section class="nav-group">
+        <p class="nav-label">Mission Analysis</p>
+        <button class="nav-item" data-module="spacecraft"><span>04</span> Spacecraft Systems</button>
+        <button class="nav-item" data-module="orbital"><span>05</span> Orbital Mechanics</button>
+      </section>
+      <section class="syllabus-card">
+        <p class="nav-label">Syllabus Map</p>
+        <strong>ABET · AICTE · DGCA</strong>
+        <span>Subsonic/supersonic flow, propulsion cycles, airframe structures, ADCS, staging, and reentry.</span>
+      </section>
+    </aside>
+
+    <main id="top" class="workspace">
+      <header class="hero-panel">
+        <div>
+          <p class="eyebrow">100% static Vercel-ready SPA</p>
+          <h1>Advanced Aeronautics & Spacecraft Engineering Portal</h1>
+          <p class="subtitle">Academically rigorous, interactive blueprint schematics for aerospace curricula—built with inline SVG, zero backend dependencies, and anime.js motion paths.</p>
+        </div>
+        <div class="mission-clock" aria-label="Deployment metadata">
+          <span class="mono">STATIC_REV_2026.08</span>
+          <strong>OPERATIONAL</strong>
+          <button id="theme-toggle" type="button">Toggle light/dark</button>
+        </div>
+      </header>
+
+      <section class="module-header" aria-live="polite">
+        <div>
+          <p id="module-code" class="eyebrow">PROP-401 · LIQUID ROCKET CYCLES</p>
+          <h2 id="module-title">Propulsion Systems</h2>
+          <p id="module-desc">Multi-stage liquid/solid rocket engines, turbopumps, combustion chambers, throat geometries, and air-breathing propulsion cycles.</p>
+        </div>
+        <div class="module-actions">
+          <button id="explode-toggle" class="action-button" type="button">Exploded view</button>
+          <button id="callout-toggle" class="action-button" type="button" aria-pressed="true">Callouts on</button>
+        </div>
+      </section>
+
+      <section class="engineering-grid">
+        <article class="viewport-card" aria-label="Interactive engineering schematic">
+          <div id="schematic-stage" class="schematic-stage"></div>
+        </article>
+        <aside class="data-panel" aria-label="Module data and curriculum points">
+          <div class="readout-grid" id="specs"></div>
+          <section class="lesson-card">
+            <h3>Curriculum objectives</h3>
+            <ul id="objectives"></ul>
+          </section>
+          <section class="lesson-card">
+            <h3>Focused subsystem</h3>
+            <p id="focus-copy">Select a highlighted subsystem to isolate callouts and read engineering notes without diagram clutter.</p>
+          </section>
+          <section class="lesson-card telemetry-card">
+            <h3>Telemetry Emulation</h3>
+            <canvas id="telemetry" width="440" height="180" aria-label="Animated telemetry chart"></canvas>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <footer class="status-bar">
+    <span>CLIENT RUNTIME: <strong>STATIC HTML/CSS/JS</strong></span>
+    <span class="mono">CDN ANIME.JS · INLINE SVG · ZERO SERVER</span>
+  </footer>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>window.anime||document.write('<script src="js/anime-lite.js"><\/script>')</script>
-  <script src="js/diagrams-data.js"></script>
-  <script src="js/animations.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
