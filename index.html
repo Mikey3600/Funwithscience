@@ -1,15 +1,405 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AERO-X Prime | Advanced Aeronautics & Spacecraft Engineering Portal</title>
-  <meta name="description" content="A 100% static advanced aeronautics and spacecraft engineering portal with rigorous interactive SVG schematics, anime.js motion, and ABET/AICTE/DGCA-aligned modules." />
+  <meta name="description"
+    content="A 100% static aerospace mechanics portal with Three.js CAD wireframes, anime.js motion, and engineering inspector data." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #070b12;
+      --bg-card: #0b1322;
+      --bg-soft: #111b2e;
+      --accent-cyan: #00f0ff;
+      --accent-blue: #3b82f6;
+      --accent-amber: #ff9f00;
+      --text-main: #e8f4ff;
+      --text-dim: #7a8aa5;
+      --border: rgba(255, 255, 255, .12);
+      --grid-line: rgba(0, 240, 255, .10);
+      --shadow: 0 24px 80px rgba(0, 0, 0, .35);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-deep: #edf4ff;
+      --bg-card: #fdfefe;
+      --bg-soft: #e8f0fb;
+      --accent-cyan: #0e7a8a;
+      --accent-blue: #325dbf;
+      --accent-amber: #a65a00;
+      --text-main: #0f172a;
+      --text-dim: #54667b;
+      --border: rgba(15, 23, 42, .14);
+      --grid-line: rgba(37, 99, 235, .12);
+      --shadow: 0 20px 50px rgba(15, 23, 42, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      overflow-x: hidden;
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .mono,
+    code {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px;
+      background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand small {
+      font-size: 0.55rem;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--accent-cyan);
+      border-radius: 12px;
+      background: rgba(0, 240, 255, .08);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-label,
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-weight: 800;
+    }
+
+    .nav-item,
+    .action-button,
+    #theme-toggle {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .nav-item:hover,
+    .action-button:hover,
+    #theme-toggle:hover {
+      border-color: rgba(0, 240, 255, .35);
+      background: rgba(0, 240, 255, .08);
+    }
+
+    .nav-item.active {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 240, 255, .14);
+      color: var(--accent-cyan);
+    }
+
+    .nav-item span {
+      color: var(--text-dim);
+      margin-right: 8px;
+    }
+
+    .syllabus-card,
+    .lesson-card,
+    .hero-panel,
+    .module-header,
+    .viewport-card,
+    .readout,
+    .status-bar {
+      border: 1px solid var(--border);
+      background: rgba(11, 19, 34, .78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+    }
+
+    .syllabus-card,
+    .lesson-card {
+      padding: 14px;
+      border-radius: 16px;
+    }
+
+    .syllabus-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent-cyan);
+    }
+
+    .workspace {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-panel,
+    .module-header {
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-panel h1,
+    .module-header h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.4rem, 2vw, 2rem);
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 720px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    .mission-clock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      color: var(--text-dim);
+    }
+
+    .mission-clock strong {
+      color: var(--accent-cyan);
+    }
+
+    .module-actions,
+    .viewport-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .engineering-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) 360px;
+      gap: 18px;
+    }
+
+    .viewport-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 12px;
+      overflow: hidden;
+      min-height: 620px;
+    }
+
+    .viewport-toolbar {
+      justify-content: flex-end;
+      padding: 8px 0 10px;
+    }
+
+    .viewport-toolbar input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent-cyan);
+    }
+
+    .viewport-toolbar .mono {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .schematic-stage {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      min-height: 560px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, rgba(0, 240, 255, .05), transparent 60%);
+    }
+
+    .schematic-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .data-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .readout-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .readout {
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .readout span {
+      color: var(--text-dim);
+      font-size: 0.86rem;
+    }
+
+    .readout strong {
+      color: var(--accent-cyan);
+      text-align: right;
+      font-size: 0.92rem;
+    }
+
+    .lesson-card ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, .3);
+      background: rgba(7, 11, 18, .95);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      opacity: 0;
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 24px;
+      margin: 0 24px 24px;
+      border-radius: 16px;
+      color: var(--text-dim);
+    }
+
+    .engineer-pill {
+      display: inline-block;
+      margin: 8px 8px 0 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, .24);
+      background: rgba(0, 240, 255, .08);
+      color: var(--text-main);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 1150px) {
+      .engineering-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .data-panel {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero-panel,
+      .module-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .mission-clock {
+        align-items: flex-start;
+      }
+
+      .status-bar {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
   <div class="app-shell">
@@ -32,7 +422,7 @@
       <section class="syllabus-card">
         <p class="nav-label">Syllabus Map</p>
         <strong>ABET · AICTE · DGCA</strong>
-        <span>Subsonic/supersonic flow, propulsion cycles, airframe structures, ADCS, staging, and reentry.</span>
+        <span>Compressible flow, propulsion cycles, airframe load paths, ADCS, staging, and reentry.</span>
       </section>
     </aside>
 
@@ -41,7 +431,8 @@
         <div>
           <p class="eyebrow">100% static Vercel-ready SPA</p>
           <h1>Advanced Aeronautics & Spacecraft Engineering Portal</h1>
-          <p class="subtitle">Academically rigorous, interactive blueprint schematics for aerospace curricula—built with inline SVG, zero backend dependencies, and anime.js motion paths.</p>
+          <p class="subtitle">Academically rigorous, interactive Three.js CAD wireframes for aerospace curricula—built
+            with CDN-hosted Three.js and Anime.js.</p>
         </div>
         <div class="mission-clock" aria-label="Deployment metadata">
           <span class="mono">STATIC_REV_2026.08</span>
@@ -54,16 +445,24 @@
         <div>
           <p id="module-code" class="eyebrow">PROP-401 · LIQUID ROCKET CYCLES</p>
           <h2 id="module-title">Propulsion Systems</h2>
-          <p id="module-desc">Multi-stage liquid/solid rocket engines, turbopumps, combustion chambers, throat geometries, and air-breathing propulsion cycles.</p>
+          <p id="module-desc">Dual-stage liquid rocket engine mechanics with turbopump spin, nozzle expansion and gimbal
+            articulation.</p>
         </div>
         <div class="module-actions">
-          <button id="explode-toggle" class="action-button" type="button">Exploded view</button>
-          <button id="callout-toggle" class="action-button" type="button" aria-pressed="true">Callouts on</button>
+          <button id="explode-toggle" class="action-button" type="button">Explode Assembly</button>
+          <button id="running-toggle" class="action-button" type="button">Running Mechanics</button>
         </div>
       </section>
 
       <section class="engineering-grid">
-        <article class="viewport-card" aria-label="Interactive engineering schematic">
+        <article class="viewport-card" aria-label="Interactive mechanical CAD viewport">
+          <div class="viewport-toolbar">
+            <label class="mono" for="assembly-lever">ASSEMBLY DISASSEMBLY LEVER</label>
+            <input id="assembly-lever" type="range" min="0" max="1" step="0.01" value="0" />
+            <span id="assembly-lever-value" class="mono">0.00</span>
+            <label class="mono" for="rpm-slider">RPM</label>
+            <input id="rpm-slider" type="range" min="0" max="12000" value="2400" />
+          </div>
           <div id="schematic-stage" class="schematic-stage"></div>
         </article>
         <aside class="data-panel" aria-label="Module data and curriculum points">
@@ -73,8 +472,12 @@
             <ul id="objectives"></ul>
           </section>
           <section class="lesson-card">
-            <h3>Focused subsystem</h3>
-            <p id="focus-copy">Select a highlighted subsystem to isolate callouts and read engineering notes without diagram clutter.</p>
+            <h3>Engineering notes</h3>
+            <ul id="equations"></ul>
+          </section>
+          <section class="lesson-card">
+            <h3>Subsystem inspector</h3>
+            <p id="focus-copy">Click a 3D component to inspect its load path, material, and governing equations.</p>
           </section>
           <section class="lesson-card telemetry-card">
             <h3>Telemetry Emulation</h3>
@@ -87,11 +490,867 @@
 
   <footer class="status-bar">
     <span>CLIENT RUNTIME: <strong>STATIC HTML/CSS/JS</strong></span>
-    <span class="mono">CDN ANIME.JS · INLINE SVG · ZERO SERVER</span>
+    <span class="mono">THREE.JS · ANIME.JS · ZERO SERVER</span>
   </footer>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script>window.anime||document.write('<script src="js/anime-lite.js"><\/script>')</script>
-  <script src="js/app.js"></script>
+  <script>
+    const appReady = new Promise((resolve, reject) => {
+      const check = () => {
+        if (typeof window.THREE !== 'undefined' && typeof window.anime !== 'undefined' && typeof window.THREE.OrbitControls !== 'undefined') {
+          resolve();
+          return;
+        }
+        window.setTimeout(check, 50);
+      };
+      check();
+    });
+
+    appReady.then(() => {
+      const modules = {
+        propulsion: {
+          code: 'PROP-401 · LIQUID ROCKET CYCLES',
+          title: 'Propulsion Systems',
+          desc: 'Dual-stage liquid rocket engine mechanics with turbopump spin, nozzle expansion and gimbal articulation.',
+          specs: [['Mixture ratio', 'LOX/RP-1 2.56'], ['Chamber pressure', '18.2 MPa'], ['Nozzle radius', '0.18 m throat / 0.90 m exit'], ['Gimbal range', '±7°']],
+          objectives: ['Trace the chamber, injector dome, turbopump impeller, and bell nozzle as a coupled propulsion train.', 'Relate throat area and chamber pressure to choked flow and thrust generation.', 'Explain how the gimbal ring and actuator rods steer thrust vectoring.'],
+          equations: ['T = ṁ v_e + (p_e - p_0)A_e', 'I_sp = F / (ṁ g_0)', 'A/A* = φ(M) for choked nozzle flow'],
+          summary: 'De Laval bell nozzle, impeller blades, injector nuts, and gimbal ring mounts rendered as CAD wireframes.',
+          focus: 'Rocket engine components are shown as clean mechanical outlines with cyan primary structures and amber drive elements.',
+          build: buildRocketAssembly
+        },
+        aerodynamics: {
+          code: 'AERO-302 · COMPRESSIBLE FLOW',
+          title: 'Aerodynamics Analysis',
+          desc: 'Three-dimensional fan and compressor mechanics representing compressible flow hardware and drive trains.',
+          specs: [['Fan diameter', '2.4 m'], ['Compressor stages', '5'], ['Bypass ratio', '8:1'], ['Nozzle petals', '12']],
+          objectives: ['Inspect the high-bypass fan and compressor stage geometry as a rotating flow path.', 'Relate annular combustor layout to pressure rise, temperature rise, and thrust output.', 'Explain how exhaust nozzle petals modulate exit area and control bypass flow.'],
+          equations: ['M = V/a', 'η_c = (T_02 - T_01)/(T_2 - T_1)', 'Re = ρVL/μ'],
+          summary: 'A turbofan assembly with fan blades, compressor disks, combustor liner and variable nozzle petals.',
+          focus: 'The fan and compressor drums highlight the rotating hardware that drives the propulsion cycle.',
+          build: buildTurbofanAssembly
+        },
+        structures: {
+          code: 'STR-315 · AIRFRAME LOAD PATHS',
+          title: 'Aerospace Structures',
+          desc: 'Wing root joint mechanics with spar box, ribs, shear webs and pin-clevis fittings.',
+          specs: [['Spar depth', '0.62 m'], ['Rib pitch', '0.45 m'], ['Pin diameter', '0.03 m'], ['Material', 'Al-Li / CFRP']],
+          objectives: ['Trace the main spar box and shear web load path under bending and torsion.', 'Inspect rib station spacing and attachment fittings at the wing root.', 'Connect pin-clevis bearing interfaces to structural continuity and fatigue limits.'],
+          equations: ['τ = VQ/I', 'σ = My/I', 'buckling ~ π²EI/(KL)²'],
+          summary: 'A wing root joint with spar caps, ribs and clevis fittings shown as a CAD wireframe.',
+          focus: 'The load path is emphasized through the wing root joint and its attachment fittings.',
+          build: buildWingRootAssembly
+        },
+        spacecraft: {
+          code: 'SC-420 · ADCS & BUS SYSTEMS',
+          title: 'Spacecraft Systems',
+          desc: 'A spacecraft bus concept showing reaction wheel, radiator and bus frame mechanics.',
+          specs: [['Wheel momentum', '65 N·m·s'], ['Bus voltage', '120 VDC'], ['Radiator panels', '4'], ['Pointing', '3-axis stabilized']],
+          objectives: ['Map the bus frame, radiator panels and attitude control hardware in a compact assembly.', 'Compare the structural frame to the rotating wheel package and thermal control surfaces.', 'Explain how the ADCS package stabilizes body rates and pointing.'],
+          equations: ['Δv = v_e ln(m_0/m_f)', 'T = Iω̇', 'Q = Iα'],
+          summary: 'A compact spacecraft bus with wheel package, radiator panels and mounting frame.',
+          focus: 'The ADCS hardware is highlighted to show the control and bus integration surfaces.',
+          build: buildSpacecraftAssembly
+        },
+        orbital: {
+          code: 'ORB-501 · TRAJECTORY & REENTRY',
+          title: 'Orbital Mechanics',
+          desc: 'A reentry capsule and staging hardware concept with thermal protection and guidance geometry.',
+          specs: [['Reentry corridor', '5.5°–7.5°'], ['TPS tiles', '12'], ['Peak heating', '~1.1 MW/m²'], ['Guidance', 'lift-vector control']],
+          objectives: ['Inspect the capsule shape, heatshield and TPS tile layout as a reentry assembly.', 'Relate the pressure and heating environment to the thermal insulation architecture.', 'Explain how attitude control and lift vectoring widen the reentry corridor.'],
+          equations: ['v = sqrt(μ(2/r - 1/a))', 'Δv_total = Δv_1 + Δv_2', 'q̇ = ρV^3/2'],
+          summary: 'Reentry capsule and staging hardware rendered as a parametric wireframe assembly.',
+          focus: 'The heatshield geometry and guidance surfaces are emphasized for trajectory analysis.',
+          build: buildOrbitalAssembly
+        }
+      };
+
+      let scene, camera, renderer, controls, raycaster, pointer, currentModule = 'propulsion';
+      let currentAssembly = null;
+      let currentParts = [];
+      let selectedPart = null;
+      let exploded = false;
+      let running = true;
+      let rpm = 2400;
+      let assemblyLever = 0;
+      let hoveredPart = null;
+      let calloutLayer = null;
+
+      const stage = document.getElementById('schematic-stage');
+      const specs = document.getElementById('specs');
+      const objectives = document.getElementById('objectives');
+      const equations = document.getElementById('equations');
+      const focus = document.getElementById('focus-copy');
+      const tooltip = document.getElementById('tooltip');
+      const rpmSlider = document.getElementById('rpm-slider');
+      const assemblyLeverInput = document.getElementById('assembly-lever');
+      const assemblyLeverValue = document.getElementById('assembly-lever-value');
+
+      function initScene() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070b12);
+        scene.fog = new THREE.Fog(0x070b12, 8, 24);
+
+        camera = new THREE.PerspectiveCamera(35, stage.clientWidth / stage.clientHeight, 0.1, 200);
+        camera.position.set(6.2, 4.2, 8.2);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+        renderer.domElement.style.position = 'absolute';
+        renderer.domElement.style.inset = '0';
+        stage.appendChild(renderer.domElement);
+
+        calloutLayer = document.createElement('div');
+        calloutLayer.style.position = 'absolute';
+        calloutLayer.style.inset = '0';
+        calloutLayer.style.pointerEvents = 'none';
+        stage.appendChild(calloutLayer);
+
+        const ambient = new THREE.AmbientLight(0x6f7c90, 0.8);
+        const directional = new THREE.DirectionalLight(0x00f0ff, 1.5);
+        directional.position.set(6, 8, 8);
+        scene.add(ambient, directional);
+
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.enablePan = true;
+        controls.minDistance = 3;
+        controls.maxDistance = 22;
+        controls.target.set(0, 0, 0);
+
+        raycaster = new THREE.Raycaster();
+        pointer = new THREE.Vector2();
+
+        renderer.domElement.addEventListener('pointermove', onPointerMove);
+        renderer.domElement.addEventListener('click', onPointerClick);
+        window.addEventListener('resize', onResize);
+        requestAnimationFrame(animate);
+      }
+
+      function onResize() {
+        camera.aspect = stage.clientWidth / stage.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
+        if (calloutLayer) {
+          calloutLayer.style.width = `${stage.clientWidth}px`;
+          calloutLayer.style.height = `${stage.clientHeight}px`;
+        }
+      }
+
+      function onPointerMove(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(currentParts, true);
+        const nextHover = intersects.length ? intersects[0].object : null;
+        if (nextHover !== hoveredPart) {
+          hoveredPart = nextHover;
+          tooltip.style.opacity = hoveredPart ? '1' : '0';
+          tooltip.textContent = hoveredPart?.userData?.info || '';
+        }
+        if (hoveredPart) {
+          tooltip.style.left = `${Math.min(event.clientX + 16, window.innerWidth - 320)}px`;
+          tooltip.style.top = `${event.clientY + 16}px`;
+        }
+      }
+
+      function onPointerClick(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(currentParts, true);
+        if (!intersects.length) {
+          clearSelection();
+          return;
+        }
+        const part = intersects[0].object;
+        selectPart(part);
+        focusCameraOn(part);
+      }
+
+      function createWireframe(geometry, color, depth = true) {
+        const edges = new THREE.EdgesGeometry(geometry, 15);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.96, depthTest: depth }));
+        line.computeLineDistances();
+        return line;
+      }
+
+      function createLatheWireframe(profilePoints, color, info, category, position = new THREE.Vector3(), rotation = new THREE.Euler(), segments = 64) {
+        const geometry = new THREE.LatheGeometry(profilePoints, segments);
+        const mesh = createWireframe(geometry, color);
+        mesh.position.copy(position);
+        mesh.rotation.copy(rotation);
+        mesh.userData = { info, category, basePosition: position.clone(), baseRotation: rotation.clone() };
+        return mesh;
+      }
+
+      function createExtrudedWireframe(shape, color, info, category, position = new THREE.Vector3(), rotation = new THREE.Euler(), options = {}) {
+        const geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: options.depth ?? 0.08,
+          bevelEnabled: options.bevelEnabled ?? true,
+          bevelThickness: options.bevelThickness ?? 0.004,
+          bevelSize: options.bevelSize ?? 0.01,
+          bevelSegments: options.bevelSegments ?? 2,
+          steps: options.steps ?? 2,
+          curveSegments: options.curveSegments ?? 12,
+          extrudePath: options.extrudePath
+        });
+        const mesh = createWireframe(geometry, color);
+        mesh.position.copy(position);
+        mesh.rotation.copy(rotation);
+        mesh.userData = { info, category, basePosition: position.clone(), baseRotation: rotation.clone() };
+        return mesh;
+      }
+
+      function collectLineParts(root) {
+        const parts = [];
+        root.traverse((obj) => {
+          if (obj.isLineSegments) parts.push(obj);
+        });
+        return parts;
+      }
+
+      function refreshCurrentParts() {
+        currentParts = [];
+        if (currentAssembly) {
+          currentAssembly.traverse((obj) => {
+            if (obj.isLineSegments) currentParts.push(obj);
+          });
+        }
+      }
+
+      function updateAssemblyLeverDisplay() {
+        if (assemblyLeverValue) {
+          assemblyLeverValue.textContent = assemblyLever.toFixed(2);
+        }
+      }
+
+      function setAssemblyLever(value, animated = true) {
+        assemblyLever = Math.max(0, Math.min(1, value));
+        if (!currentAssembly) return;
+        const parts = collectLineParts(currentAssembly);
+        parts.forEach((part) => {
+          const base = part.userData?.basePosition || new THREE.Vector3();
+          const track = part.userData?.trackVector || new THREE.Vector3();
+          const target = base.clone().add(track.clone().multiplyScalar(assemblyLever));
+          if (animated) {
+            anime({ targets: part.position, x: [part.position.x, target.x], y: [part.position.y, target.y], z: [part.position.z, target.z], duration: 1000, easing: 'easeOutExpo' });
+          } else {
+            part.position.copy(target);
+          }
+        });
+        updateAssemblyLeverDisplay();
+      }
+
+      function buildRocketAssembly() {
+        const group = new THREE.Group();
+
+        const chamberProfile = [
+          new THREE.Vector2(0.14, 0.0),
+          new THREE.Vector2(0.15, 0.18),
+          new THREE.Vector2(0.18, 0.72),
+          new THREE.Vector2(0.21, 1.35),
+          new THREE.Vector2(0.20, 2.05),
+          new THREE.Vector2(0.17, 2.18),
+          new THREE.Vector2(0.14, 2.24)
+        ];
+        const chamber = createLatheWireframe(chamberProfile, 0x00f0ff, 'Combustion chamber with machined injector manifold and stiffener ribs.', 'shell', new THREE.Vector3(0, 0, 0), new THREE.Euler(Math.PI / 2, 0, 0), 84);
+        chamber.userData.label = 'Chamber';
+        chamber.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(chamber);
+        currentParts.push(chamber);
+
+        const nozzleCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.18, 0.0, 0),
+          new THREE.Vector3(0.22, 0.24, 0),
+          new THREE.Vector3(0.36, 0.92, 0),
+          new THREE.Vector3(0.90, 1.80, 0)
+        ]);
+        const nozzleProfile = nozzleCurve.getPoints(48).map((point) => new THREE.Vector2(point.x, point.y));
+        const nozzle = createLatheWireframe(nozzleProfile, 0x00f0ff, 'De Laval bell nozzle: throat radius 0.18 m and exit radius 0.90 m.', 'shell', new THREE.Vector3(0, 0, -2.10), new THREE.Euler(Math.PI / 2, 0, 0), 72);
+        nozzle.userData.label = 'Nozzle';
+        nozzle.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(nozzle);
+        currentParts.push(nozzle);
+
+        const coolingChannels = [];
+        for (let i = 0; i < 32; i++) {
+          const channelShape = new THREE.Shape();
+          const angle = (i / 32) * Math.PI * 2;
+          const radius = 0.92 + (i % 4) * 0.02;
+          const points = [];
+          for (let j = 0; j < 8; j++) {
+            const t = j / 7;
+            const r = 0.006 + (j % 2) * 0.002;
+            const x = Math.cos(angle + t * 0.08) * (radius + r);
+            const y = Math.sin(angle + t * 0.08) * (radius + r);
+            points.push(new THREE.Vector2(x, y));
+          }
+          channelShape.moveTo(points[0].x, points[0].y);
+          points.slice(1).forEach((point) => channelShape.lineTo(point.x, point.y));
+          channelShape.closePath();
+          const path = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 0.2, -0.35),
+            new THREE.Vector3(0.06, 0.12, -0.75),
+            new THREE.Vector3(0.1, 0.04, -1.15),
+            new THREE.Vector3(0.05, -0.02, -1.55)
+          ]);
+          const channel = createExtrudedWireframe(channelShape, 0x00f0ff, 'Cooling channel', 'shell', new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0), { depth: 0.02, bevelEnabled: false, extrudePath: path });
+          channel.position.set(0, 0, -0.1 + i * 0.001);
+          channel.userData.label = `Cooling ${i + 1}`;
+          channel.userData.trackVector = new THREE.Vector3(0, 0, 0);
+          group.add(channel);
+          currentParts.push(channel);
+          coolingChannels.push(channel);
+        }
+
+        const impellerGroup = new THREE.Group();
+        const shaftProfile = [
+          new THREE.Vector2(0.03, 0.0),
+          new THREE.Vector2(0.03, 0.18),
+          new THREE.Vector2(0.045, 0.52),
+          new THREE.Vector2(0.04, 0.92),
+          new THREE.Vector2(0.03, 1.15)
+        ];
+        const shaft = createLatheWireframe(shaftProfile, 0x00f0ff, 'Turbopump shaft and bearing support.', 'rotor', new THREE.Vector3(0, 0, 1.10), new THREE.Euler(Math.PI / 2, 0, 0), 40);
+        shaft.userData.label = 'Pump shaft';
+        shaft.userData.trackVector = new THREE.Vector3(0, 0, 1.5);
+        impellerGroup.add(shaft);
+        currentParts.push(shaft);
+
+        const bladeShape = new THREE.Shape();
+        const spiral = [];
+        for (let i = 0; i < 24; i++) {
+          const t = i / 23;
+          const r = 0.024 + t * 0.12;
+          const angle = t * 3.0;
+          spiral.push(new THREE.Vector2(Math.cos(angle) * r, Math.sin(angle) * r));
+        }
+        bladeShape.moveTo(spiral[0].x, spiral[0].y);
+        spiral.slice(1).forEach((point) => bladeShape.lineTo(point.x, point.y));
+        bladeShape.closePath();
+        for (let i = 0; i < 12; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const blade = createExtrudedWireframe(bladeShape, 0xff9f00, 'Logarithmic impeller blade.', 'rotor', new THREE.Vector3(Math.cos(angle) * 0.34, Math.sin(angle) * 0.34, 1.10), new THREE.Euler(0, 0, angle + Math.PI / 2), { depth: 0.02, bevelEnabled: false });
+          blade.userData.label = `Blade ${i + 1}`;
+          blade.userData.trackVector = new THREE.Vector3(0, 0, 1.5);
+          impellerGroup.add(blade);
+          currentParts.push(blade);
+        }
+        impellerGroup.position.set(0, 0, 0.90);
+        impellerGroup.userData = { rotors: [shaft], actuator: [] };
+        group.add(impellerGroup);
+
+        const ringProfile = [
+          new THREE.Vector2(0.02, 0.0),
+          new THREE.Vector2(0.03, 0.02),
+          new THREE.Vector2(0.036, 0.05),
+          new THREE.Vector2(0.034, 0.12),
+          new THREE.Vector2(0.024, 0.18)
+        ];
+        const ring = createLatheWireframe(ringProfile, 0xffffff, 'Gimbal ring mount for thrust vectoring.', 'actuator', new THREE.Vector3(0, 0, 0.55), new THREE.Euler(Math.PI / 2, 0, 0), 72);
+        ring.userData.label = 'Gimbal ring';
+        ring.userData.trackVector = new THREE.Vector3(0, 0, 0.4);
+        group.add(ring);
+        currentParts.push(ring);
+
+        const actuatorProfile = [
+          new THREE.Vector2(0.013, 0.0),
+          new THREE.Vector2(0.015, 0.12),
+          new THREE.Vector2(0.013, 0.32),
+          new THREE.Vector2(0.01, 0.5)
+        ];
+        const actuator1 = createLatheWireframe(actuatorProfile, 0x00f0ff, 'Gimbal actuator rod.', 'actuator', new THREE.Vector3(-0.42, 0.45, 0.42), new THREE.Euler(0, Math.PI / 2, 0), 24);
+        actuator1.userData.label = 'Actuator A';
+        actuator1.userData.trackVector = new THREE.Vector3(0, 0, 0.25);
+        group.add(actuator1);
+        currentParts.push(actuator1);
+
+        const actuator2 = createLatheWireframe(actuatorProfile, 0x00f0ff, 'Gimbal actuator rod.', 'actuator', new THREE.Vector3(0.42, 0.45, 0.42), new THREE.Euler(0, Math.PI / 2, 0), 24);
+        actuator2.userData.label = 'Actuator B';
+        actuator2.userData.trackVector = new THREE.Vector3(0, 0, 0.25);
+        group.add(actuator2);
+        currentParts.push(actuator2);
+
+        const injectorCaps = [];
+        const capProfile = [
+          new THREE.Vector2(0.01, 0.0),
+          new THREE.Vector2(0.015, 0.04),
+          new THREE.Vector2(0.018, 0.16),
+          new THREE.Vector2(0.018, 0.24)
+        ];
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2;
+          const cap = createLatheWireframe(capProfile, 0xff9f00, 'Injector dome cap.', 'fastener', new THREE.Vector3(Math.cos(angle) * 0.62, Math.sin(angle) * 0.62, 1.18), new THREE.Euler(Math.PI / 2, 0, angle), 24);
+          cap.userData.label = `Injector ${i + 1}`;
+          cap.userData.trackVector = new THREE.Vector3(0, 2.5, 0);
+          group.add(cap);
+          currentParts.push(cap);
+          injectorCaps.push(cap);
+        }
+
+        group.userData = { rotors: [impellerGroup], actuator: [actuator1, actuator2, ring], nuts: injectorCaps, ring };
+        return group;
+      }
+
+      function buildTurbofanAssembly() {
+        const group = new THREE.Group();
+        const fanGroup = new THREE.Group();
+
+        const hubProfile = [
+          new THREE.Vector2(0.05, 0.0),
+          new THREE.Vector2(0.05, 0.06),
+          new THREE.Vector2(0.11, 0.12),
+          new THREE.Vector2(0.11, 0.24)
+        ];
+        const hub = createLatheWireframe(hubProfile, 0x00f0ff, 'Fan hub and spinner.', 'rotor', new THREE.Vector3(0, 0, 0), new THREE.Euler(Math.PI / 2, 0, 0), 40);
+        hub.userData.label = 'Fan hub';
+        hub.userData.trackVector = new THREE.Vector3(0, 0, 1.0);
+        fanGroup.add(hub);
+        currentParts.push(hub);
+
+        const bladeShape = new THREE.Shape();
+        const bladePoints = [
+          new THREE.Vector2(0.01, 0.0),
+          new THREE.Vector2(0.05, 0.0),
+          new THREE.Vector2(0.16, 0.06),
+          new THREE.Vector2(0.18, 0.12),
+          new THREE.Vector2(0.06, 0.18),
+          new THREE.Vector2(0.01, 0.16)
+        ];
+        bladeShape.moveTo(bladePoints[0].x, bladePoints[0].y);
+        bladePoints.slice(1).forEach((point) => bladeShape.lineTo(point.x, point.y));
+        bladeShape.closePath();
+        for (let i = 0; i < 24; i++) {
+          const angle = (i / 24) * Math.PI * 2;
+          const blade = createExtrudedWireframe(bladeShape, 0xff9f00, 'NACA fan blade.', 'rotor', new THREE.Vector3(Math.cos(angle) * 0.62, Math.sin(angle) * 0.62, 0), new THREE.Euler(0, 0, angle + Math.PI / 2), { depth: 0.02, bevelEnabled: false });
+          blade.userData.label = `Blade ${i + 1}`;
+          blade.userData.trackVector = new THREE.Vector3(0, 0, 1.0);
+          fanGroup.add(blade);
+          currentParts.push(blade);
+        }
+        group.add(fanGroup);
+
+        const coreProfile = [
+          new THREE.Vector2(0.15, 0.0),
+          new THREE.Vector2(0.16, 0.22),
+          new THREE.Vector2(0.18, 0.8),
+          new THREE.Vector2(0.16, 1.35)
+        ];
+        const core = createLatheWireframe(coreProfile, 0x00f0ff, 'Core engine barrel and combustor liner.', 'shell', new THREE.Vector3(0, 0, -0.55), new THREE.Euler(Math.PI / 2, 0, 0), 64);
+        core.userData.label = 'Core barrel';
+        core.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(core);
+        currentParts.push(core);
+
+        const disks = [];
+        for (let i = 0; i < 5; i++) {
+          const disk = createLatheWireframe([new THREE.Vector2(0.12, 0.0), new THREE.Vector2(0.13, 0.01), new THREE.Vector2(0.14, 0.03)], 0xffffff, `Axial compressor disk stage ${i + 1}.`, 'rotor', new THREE.Vector3(0, 0, -0.22 + i * 0.16), new THREE.Euler(Math.PI / 2, 0, 0), 48);
+          disk.userData.label = `Disk ${i + 1}`;
+          disk.userData.trackVector = new THREE.Vector3(0, 0, 1.0);
+          group.add(disk);
+          currentParts.push(disk);
+          disks.push(disk);
+        }
+
+        const petals = [];
+        for (let i = 0; i < 12; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const petal = createExtrudedWireframe(bladeShape, 0x00f0ff, 'Variable exhaust nozzle petal.', 'actuator', new THREE.Vector3(Math.cos(angle) * 0.95, Math.sin(angle) * 0.95, -1.15), new THREE.Euler(0, Math.PI / 2, angle), { depth: 0.02, bevelEnabled: false });
+          petal.userData.label = `Petal ${i + 1}`;
+          petal.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+          group.add(petal);
+          currentParts.push(petal);
+          petals.push(petal);
+        }
+
+        const airflowPositions = [];
+        for (let i = 0; i < 96; i++) {
+          const angle = (i / 96) * Math.PI * 2;
+          const radius = 0.15 + (i % 5) * 0.02;
+          airflowPositions.push(Math.cos(angle) * radius, Math.sin(angle) * radius, -0.2 + (i % 4) * 0.08);
+        }
+        const airflowGeometry = new THREE.BufferGeometry();
+        airflowGeometry.setAttribute('position', new THREE.Float32BufferAttribute(airflowPositions, 3));
+        const airflow = new THREE.Points(airflowGeometry, new THREE.PointsMaterial({ size: 0.012, color: 0x00f0ff, transparent: true, opacity: 0.85 }));
+        airflow.position.set(0, 0, -0.4);
+        group.add(airflow);
+
+        group.userData = { rotors: [fanGroup, ...disks], petals, airflow };
+        return group;
+      }
+
+      function buildWingRootAssembly() {
+        const group = new THREE.Group();
+        const sparShape = new THREE.Shape();
+        const sparPoints = [new THREE.Vector2(-0.35, -0.1), new THREE.Vector2(0.35, -0.1), new THREE.Vector2(0.35, 0.1), new THREE.Vector2(-0.35, 0.1)];
+        sparShape.moveTo(sparPoints[0].x, sparPoints[0].y);
+        sparPoints.slice(1).forEach((point) => sparShape.lineTo(point.x, point.y));
+        sparShape.closePath();
+        const spar = createExtrudedWireframe(sparShape, 0x00f0ff, 'Main spar box with shear webs and cap members.', 'shell', new THREE.Vector3(0, 0, 0.1), new THREE.Euler(0, Math.PI / 2, 0), { depth: 2.4, bevelEnabled: false });
+        spar.userData.label = 'Spar';
+        spar.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(spar);
+        currentParts.push(spar);
+
+        const webs = [];
+        for (let i = 0; i < 4; i++) {
+          const webShape = new THREE.Shape();
+          const webPoints = [new THREE.Vector2(-0.02, -1.2), new THREE.Vector2(0.02, -1.2), new THREE.Vector2(0.02, 1.2), new THREE.Vector2(-0.02, 1.2)];
+          webShape.moveTo(webPoints[0].x, webPoints[0].y);
+          webPoints.slice(1).forEach((point) => webShape.lineTo(point.x, point.y));
+          webShape.closePath();
+          const web = createExtrudedWireframe(webShape, 0xffffff, 'Shear web at rib station.', 'shell', new THREE.Vector3(-0.24 + i * 0.16, 0, 0.1), new THREE.Euler(0, Math.PI / 2, 0), { depth: 0.08, bevelEnabled: false });
+          web.userData.label = `Web ${i + 1}`;
+          web.userData.trackVector = new THREE.Vector3(0, 0, 0);
+          group.add(web);
+          currentParts.push(web);
+          webs.push(web);
+        }
+
+        const ribs = [];
+        for (let i = 0; i < 6; i++) {
+          const ribShape = new THREE.Shape();
+          const ribPoints = [new THREE.Vector2(-0.2, -0.01), new THREE.Vector2(0.2, -0.01), new THREE.Vector2(0.2, 0.01), new THREE.Vector2(-0.2, 0.01)];
+          ribShape.moveTo(ribPoints[0].x, ribPoints[0].y);
+          ribPoints.slice(1).forEach((point) => ribShape.lineTo(point.x, point.y));
+          ribShape.closePath();
+          const rib = createExtrudedWireframe(ribShape, 0x00f0ff, 'Rib station at 0.45 m spacing.', 'shell', new THREE.Vector3(0, 0, -1.12 + i * 0.44), new THREE.Euler(Math.PI / 2, 0, 0), { depth: 0.04, bevelEnabled: false });
+          rib.userData.label = `Rib ${i + 1}`;
+          rib.userData.trackVector = new THREE.Vector3(0, 0, 0);
+          group.add(rib);
+          currentParts.push(rib);
+          ribs.push(rib);
+        }
+
+        const clevisShape = new THREE.Shape();
+        const clevisPoints = [new THREE.Vector2(-0.03, -0.18), new THREE.Vector2(0.03, -0.18), new THREE.Vector2(0.03, 0.18), new THREE.Vector2(-0.03, 0.18)];
+        clevisShape.moveTo(clevisPoints[0].x, clevisPoints[0].y);
+        clevisPoints.slice(1).forEach((point) => clevisShape.lineTo(point.x, point.y));
+        clevisShape.closePath();
+        const clevis = createExtrudedWireframe(clevisShape, 0xff9f00, 'Pin clevis attachment fitting.', 'actuator', new THREE.Vector3(0.6, 0.15, 0.4), new THREE.Euler(0, Math.PI / 2, 0), { depth: 0.35, bevelEnabled: false });
+        clevis.userData.label = 'Clevis';
+        clevis.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+        group.add(clevis);
+        currentParts.push(clevis);
+
+        const pin = createLatheWireframe([new THREE.Vector2(0.01, 0.0), new THREE.Vector2(0.013, 0.05), new THREE.Vector2(0.012, 0.2)], 0xffffff, 'Load-bearing pin for the wing root fitting.', 'fastener', new THREE.Vector3(0.6, 0.15, 0.4), new THREE.Euler(0, 0, Math.PI / 2), 24);
+        pin.userData.label = 'Pin';
+        pin.userData.trackVector = new THREE.Vector3(0, 0, 0.12);
+        group.add(pin);
+        currentParts.push(pin);
+
+        group.userData = { rotors: [], actuator: [clevis, pin], ribs, webs };
+        return group;
+      }
+
+      function buildSpacecraftAssembly() {
+        const group = new THREE.Group();
+        const busShape = new THREE.Shape();
+        const busPoints = [new THREE.Vector2(-0.65, -0.38), new THREE.Vector2(0.65, -0.38), new THREE.Vector2(0.65, 0.38), new THREE.Vector2(-0.65, 0.38)];
+        busShape.moveTo(busPoints[0].x, busPoints[0].y);
+        busPoints.slice(1).forEach((point) => busShape.lineTo(point.x, point.y));
+        busShape.closePath();
+        const bus = createExtrudedWireframe(busShape, 0x00f0ff, 'Spacecraft bus frame with avionics bay and radiator mounts.', 'shell', new THREE.Vector3(0, 0, 0), new THREE.Euler(0, Math.PI / 2, 0), { depth: 1.4, bevelEnabled: false });
+        bus.userData.label = 'Bus';
+        bus.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(bus);
+        currentParts.push(bus);
+
+        const wheelShape = new THREE.Shape();
+        const wheelPoints = [new THREE.Vector2(0.05, 0.0), new THREE.Vector2(0.04, 0.08), new THREE.Vector2(0.03, 0.16), new THREE.Vector2(0.02, 0.22)];
+        wheelShape.moveTo(wheelPoints[0].x, wheelPoints[0].y);
+        wheelPoints.slice(1).forEach((point) => wheelShape.lineTo(point.x, point.y));
+        wheelShape.closePath();
+        const wheel = createLatheWireframe(wheelPoints, 0xffffff, 'Reaction wheel for attitude control.', 'rotor', new THREE.Vector3(0, 0.9, 0.1), new THREE.Euler(Math.PI / 2, 0, 0), 48);
+        wheel.userData.label = 'Wheel';
+        wheel.userData.trackVector = new THREE.Vector3(0, 0, 0.1);
+        group.add(wheel);
+        currentParts.push(wheel);
+
+        const radiatorShape = new THREE.Shape();
+        const radiatorPoints = [new THREE.Vector2(-0.6, -0.02), new THREE.Vector2(0.6, -0.02), new THREE.Vector2(0.6, 0.02), new THREE.Vector2(-0.6, 0.02)];
+        radiatorShape.moveTo(radiatorPoints[0].x, radiatorPoints[0].y);
+        radiatorPoints.slice(1).forEach((point) => radiatorShape.lineTo(point.x, point.y));
+        radiatorShape.closePath();
+        const radiator = createExtrudedWireframe(radiatorShape, 0xff9f00, 'Radiator panel and thermal loop interfaces.', 'shell', new THREE.Vector3(0, -0.45, -1.0), new THREE.Euler(Math.PI / 2, 0, 0), { depth: 0.7, bevelEnabled: false });
+        radiator.userData.label = 'Radiator';
+        radiator.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+        group.add(radiator);
+        currentParts.push(radiator);
+
+        const solarTrussA = createExtrudedWireframe(new THREE.Shape(), 0x00f0ff, 'Solar array truss', 'actuator', new THREE.Vector3(0.8, 0.2, 0.2), new THREE.Euler(0, Math.PI / 2, 0), { depth: 0.02, bevelEnabled: false });
+        solarTrussA.userData.label = 'Solar A';
+        solarTrussA.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+        group.add(solarTrussA);
+        currentParts.push(solarTrussA);
+
+        const solarTrussB = createExtrudedWireframe(new THREE.Shape(), 0x00f0ff, 'Solar array truss', 'actuator', new THREE.Vector3(-0.8, 0.2, 0.2), new THREE.Euler(0, Math.PI / 2, 0), { depth: 0.02, bevelEnabled: false });
+        solarTrussB.userData.label = 'Solar B';
+        solarTrussB.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+        group.add(solarTrussB);
+        currentParts.push(solarTrussB);
+
+        group.userData = { rotors: [wheel], actuator: [radiator, solarTrussA, solarTrussB], solarTrusses: [solarTrussA, solarTrussB] };
+        return group;
+      }
+
+      function buildOrbitalAssembly() {
+        const group = new THREE.Group();
+        const capsule = createLatheWireframe([new THREE.Vector2(0.02, 0.0), new THREE.Vector2(0.16, 0.24), new THREE.Vector2(0.3, 0.5), new THREE.Vector2(0.25, 0.8)], 0x00f0ff, 'Entry capsule with heatshield and guidance surfaces.', 'shell', new THREE.Vector3(0, 0, 0.1), new THREE.Euler(Math.PI / 2, 0, 0), 72);
+        capsule.userData.label = 'Capsule';
+        capsule.userData.trackVector = new THREE.Vector3(0, 0, 0);
+        group.add(capsule);
+        currentParts.push(capsule);
+
+        const shield = createLatheWireframe([new THREE.Vector2(0.05, 0.0), new THREE.Vector2(0.16, 0.02), new THREE.Vector2(0.22, 0.09)], 0xff9f00, 'Ablative heatshield and TPS tile interface.', 'shell', new THREE.Vector3(0, 0, -0.33), new THREE.Euler(Math.PI / 2, 0, 0), 36);
+        shield.userData.label = 'Shield';
+        shield.userData.trackVector = new THREE.Vector3(0, 0, 0.2);
+        group.add(shield);
+        currentParts.push(shield);
+
+        const tiles = [];
+        for (let i = 0; i < 12; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const tileShape = new THREE.Shape();
+          const tilePoints = [new THREE.Vector2(-0.04, -0.02), new THREE.Vector2(0.04, -0.02), new THREE.Vector2(0.04, 0.02), new THREE.Vector2(-0.04, 0.02)];
+          tileShape.moveTo(tilePoints[0].x, tilePoints[0].y);
+          tilePoints.slice(1).forEach((point) => tileShape.lineTo(point.x, point.y));
+          tileShape.closePath();
+          const tile = createExtrudedWireframe(tileShape, 0xffffff, 'TPS tile.', 'fastener', new THREE.Vector3(Math.cos(angle) * 0.8, Math.sin(angle) * 0.8, -0.2), new THREE.Euler(Math.PI / 2, 0, angle), { depth: 0.02, bevelEnabled: false });
+          tile.userData.label = `Tile ${i + 1}`;
+          tile.userData.trackVector = new THREE.Vector3(0, 0, 0.1);
+          group.add(tile);
+          currentParts.push(tile);
+          tiles.push(tile);
+        }
+
+        group.userData = { rotors: [], actuator: tiles };
+        return group;
+      }
+
+      function setModule(key) {
+        currentModule = key;
+        const module = modules[key];
+        document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.module === key));
+        document.getElementById('module-code').textContent = module.code;
+        document.getElementById('module-title').textContent = module.title;
+        document.getElementById('module-desc').textContent = module.desc;
+        specs.innerHTML = module.specs.map(([label, value]) => `<div class="readout"><span>${label}</span><strong>${value}</strong></div>`).join('');
+        objectives.innerHTML = module.objectives.map((item) => `<li>${item}</li>`).join('');
+        equations.innerHTML = module.equations.map((item) => `<li>${item}</li>`).join('');
+        focus.textContent = module.focus;
+        clearSelection();
+        if (currentAssembly) scene.remove(currentAssembly);
+        currentParts = [];
+        currentAssembly = module.build();
+        currentAssembly.position.set(0, 0, 0);
+        currentAssembly.rotation.set(-0.2, 0.3, 0);
+        scene.add(currentAssembly);
+        refreshCurrentParts();
+        resetCamera();
+        anime({ targets: currentAssembly.rotation, x: [-0.2, 0.1], y: [0.3, -0.1], duration: 1400, easing: 'easeOutCubic' });
+        explodeToggle.textContent = 'Explode Assembly';
+        exploded = false;
+        running = true;
+        runningToggle.textContent = 'Running Mechanics On';
+        rpmSlider.value = 2400;
+        rpm = 2400;
+        assemblyLeverInput.value = '0';
+        assemblyLever = 0;
+        updateAssemblyLeverDisplay();
+        setAssemblyLever(0, false);
+        anime({ targets: currentAssembly.scale, x: [0.95, 1], y: [0.95, 1], z: [0.95, 1], duration: 700, easing: 'easeOutCubic' });
+      }
+
+      function clearSelection() {
+        if (selectedPart) {
+          selectedPart.material.color.set(0x00f0ff);
+          selectedPart.material.opacity = 0.96;
+          selectedPart.material.linewidth = 1;
+          selectedPart = null;
+        }
+        currentParts.forEach((part) => {
+          if (part.material && part.material.color) {
+            const color = part.userData?.category === 'rotor' ? 0xff9f00 : part.userData?.category === 'fastener' ? 0xffffff : 0x00f0ff;
+            part.material.color.set(color);
+            part.material.opacity = 0.96;
+            part.material.linewidth = 1;
+          }
+        });
+        refreshCurrentParts();
+        focus.textContent = modules[currentModule].focus;
+      }
+
+      function updateCallouts() {
+        if (!calloutLayer || !currentAssembly) return;
+        calloutLayer.innerHTML = '';
+      }
+
+      function selectPart(part) {
+        if (!part || !part.material) return;
+        currentParts.forEach((candidate) => {
+          if (candidate.material) {
+            const color = candidate.userData?.category === 'rotor' ? 0xff9f00 : candidate.userData?.category === 'fastener' ? 0xffffff : 0x00f0ff;
+            candidate.material.color.set(color);
+            candidate.material.opacity = 0.96;
+            candidate.material.linewidth = 1;
+          }
+        });
+        selectedPart = part;
+        part.material.color.set(0xffffff);
+        part.material.opacity = 0.98;
+        part.material.linewidth = 2;
+        focus.textContent = `${part.userData?.info || 'Selected subsystem'} · ${modules[currentModule].summary}`;
+        tooltip.textContent = part.userData?.info || '';
+        tooltip.style.opacity = '1';
+      }
+
+      function focusCameraOn(part) {
+        const target = new THREE.Vector3();
+        part.getWorldPosition(target);
+        const offset = new THREE.Vector3(1.4, 0.9, 2.5);
+        const desired = target.clone().add(offset);
+        anime({ targets: camera.position, x: [camera.position.x, desired.x], y: [camera.position.y, desired.y], z: [camera.position.z, desired.z], duration: 1000, easing: 'easeOutCubic' });
+        anime({ targets: controls.target, x: [controls.target.x, target.x], y: [controls.target.y, target.y], z: [controls.target.z, target.z], duration: 1000, easing: 'easeOutCubic' });
+      }
+
+      function resetCamera() {
+        const target = new THREE.Vector3(0, 0, 0);
+        camera.position.set(6.2, 4.2, 8.2);
+        controls.target.copy(target);
+        controls.update();
+      }
+
+      function toggleExplode() {
+        exploded = !exploded;
+        explodeToggle.textContent = exploded ? 'Collapse Assembly' : 'Explode Assembly';
+        setAssemblyLever(exploded ? 1 : 0, true);
+      }
+
+      function toggleRunning() {
+        running = !running;
+        runningToggle.textContent = running ? 'Running Mechanics On' : 'Running Mechanics';
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        if (currentAssembly && running) {
+          const rpmFactor = rpm / 2400;
+          const phase = performance.now() * 0.001;
+          currentAssembly.traverse((obj) => {
+            if (obj.userData?.category === 'rotor') {
+              obj.rotation.z += rpmFactor * 0.03;
+            }
+            if (obj.userData?.category === 'actuator' && obj.userData?.basePosition) {
+              const base = obj.userData.basePosition;
+              const track = obj.userData.trackVector || new THREE.Vector3();
+              const rest = base.clone().add(track.clone().multiplyScalar(assemblyLever));
+              if (obj.userData?.label === 'Gimbal ring') {
+                obj.rotation.x = Math.sin(phase * 0.8) * 0.21;
+                obj.rotation.y = Math.cos(phase * 0.6) * 0.18;
+              } else {
+                obj.position.x = rest.x + Math.sin(phase + rpmFactor) * 0.12;
+                obj.position.y = rest.y + Math.sin(phase * 1.4 + 0.4) * 0.08;
+                obj.position.z = rest.z;
+              }
+            }
+          });
+          if (currentAssembly.userData?.rotors) {
+            currentAssembly.userData.rotors.forEach((rotor) => { rotor.rotation.z += rpmFactor * 0.02; });
+          }
+          if (currentAssembly.userData?.airflow) {
+            const positions = currentAssembly.userData.airflow.geometry.attributes.position.array;
+            for (let i = 0; i < positions.length; i += 3) {
+              positions[i] *= 1.0;
+              positions[i + 1] += Math.sin(phase + i * 0.01) * 0.001;
+              positions[i + 2] = -0.2 + ((i / 3) % 4) * 0.08 + Math.sin(phase * 1.4 + i * 0.01) * 0.006;
+            }
+            currentAssembly.userData.airflow.geometry.attributes.position.needsUpdate = true;
+          }
+          if (currentAssembly.userData?.solarTrusses) {
+            currentAssembly.userData.solarTrusses.forEach((truss, index) => {
+              truss.rotation.z = Math.sin(phase + index) * 0.18;
+            });
+          }
+        }
+        renderer.render(scene, camera);
+        updateCallouts();
+      }
+
+      function drawTelemetry() {
+        const canvas = document.getElementById('telemetry');
+        const ctx = canvas.getContext('2d');
+        let t = 0;
+        const draw = () => {
+          const width = canvas.width;
+          const height = canvas.height;
+          ctx.clearRect(0, 0, width, height);
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border');
+          ctx.lineWidth = 1;
+          for (let x = 0; x < width; x += 44) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+          }
+          for (let y = 0; y < height; y += 36) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-cyan');
+          ctx.beginPath();
+          for (let x = 0; x < width; x++) {
+            const y = height * 0.55 + Math.sin((x + t) / 24) * 18 + Math.sin((x + t) / 13) * 6;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-amber');
+          ctx.beginPath();
+          for (let x = 0; x < width; x++) {
+            const y = height * 0.42 + Math.cos((x + t) / 28) * 16;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          t += 1.4;
+          requestAnimationFrame(draw);
+        };
+        draw();
+      }
+
+      const explodeToggle = document.getElementById('explode-toggle');
+      const runningToggle = document.getElementById('running-toggle');
+      document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => setModule(button.dataset.module)));
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+      explodeToggle.addEventListener('click', toggleExplode);
+      runningToggle.addEventListener('click', toggleRunning);
+      rpmSlider.addEventListener('input', (event) => { rpm = Number(event.target.value); });
+      assemblyLeverInput.addEventListener('input', (event) => {
+        const nextValue = Number(event.target.value);
+        assemblyLever = nextValue;
+        updateAssemblyLeverDisplay();
+        setAssemblyLever(nextValue, true);
+      });
+      initScene();
+      drawTelemetry();
+      setModule('propulsion');
+      running = true;
+      runningToggle.textContent = 'Running Mechanics On';
+    }).catch((error) => {
+      console.error('Aero-X 3D viewport failed to initialize:', error);
+      const stage = document.getElementById('schematic-stage');
+      if (stage) {
+        stage.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;color:#e8f4ff;font-family:Inter,sans-serif;text-align:center;">Unable to initialize the 3D viewport. Please refresh or check the CDN connection.</div>';
+      }
+    });
+  </script>
 </body>
+
 </html>
